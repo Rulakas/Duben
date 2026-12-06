@@ -4,8 +4,12 @@
 ![Last Commit](https://img.shields.io/github/last-commit/Rulakas/duben)
 ![Stars](https://img.shields.io/github/stars/Rulakas/duben)
 
-# 读本：简单的LaTeX中文读本模板
-整体设计有意识地模仿了人教版高中语文课本的形式，并进行了现代化改造。适合A4等型号的纸质打印需求，且对文社科类文章专门适配了引用材料、田野笔记等等。同时也适合于同人文集、散文集、文学作品的排版。
+# Duben 读本 — 中文 LaTeX 读本与文集排版模板
+**A LaTeX Template for Chinese Textbooks and Literary Collections**
+
+Duben（读本）是一款基于 XeLaTeX 的开源中文排版模板，设计灵感源于人教版高中语文教材，并结合现代书籍排版理念，适用于中文读本、语文教材、文学选集、散文集、同人文集及人文社科类出版物。
+
+模板提供文章分组、分卷、目录、圈码脚注、篇末附记、引用材料和田野笔记等排版功能，兼顾纸质印刷与电子阅读需求。
 
 ## 使用
 ### 1. 准备环境

@@ -1,0 +1,10 @@
+% SPDX-License-Identifier: MIT
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{duben-source-pages}[2026/12/06 v0.2.0 Optional source page marginalia]
+\setlength{\marginparwidth}{56bp}
+\setlength{\marginparsep}{7bp}
+\setlength{\marginparpush}{5bp}
+\NewDocumentCommand{\OriginalPage}{m}{%
+  \leavevmode\marginpar{\normalfont\fontsize{8bp}{11bp}\selectfont
+  \raggedright 原刊 #1 页\par}\ignorespaces}
+\endinput

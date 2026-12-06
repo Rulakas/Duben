@@ -1,0 +1,245 @@
+% SPDX-License-Identifier: MIT
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{duben-media}[2026/12/06 v0.2.0 Figures and tables]
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\DeclareCaptionFont{bookcaption}{\normalfont\fontsize{\DubenSmallSize}{\DubenSmallLeading}\selectfont}
+\DeclareCaptionFont{booksubcaption}{\normalfont\fontsize{\DubenNoteSize}{\DubenNoteLeading}\selectfont}
+\DeclareCaptionLabelSeparator{bookgap}{\hspace{.6em}}
+\captionsetup*[figure]{
+  font=bookcaption, labelfont=normalfont, textfont=normalfont,
+  format=hang, labelsep=bookgap, justification=raggedright,
+  singlelinecheck=true, margin=0pt, position=bottom, skip=6bp
+}
+\captionsetup*[table]{
+  font=bookcaption, labelfont=normalfont, textfont=normalfont,
+  format=hang, labelsep=bookgap, justification=raggedright,
+  singlelinecheck=true, margin=0pt, position=top, skip=6bp
+}
+\captionsetup*[subfigure]{
+  font=booksubcaption, labelfont=normalfont, textfont=normalfont,
+  labelformat=parens, labelsep=space, justification=centering,
+  singlelinecheck=true, skip=3bp, margin=0pt
+}
+\setlength{\intextsep}{12bp plus 2bp minus 2bp}
+\setlength{\textfloatsep}{12bp plus 2bp minus 2bp}
+\setlength{\floatsep}{12bp plus 2bp minus 2bp}
+\renewcommand{\topfraction}{.85}
+\renewcommand{\bottomfraction}{.80}
+\renewcommand{\textfraction}{.12}
+\renewcommand{\floatpagefraction}{.60}
+
+\newcommand{\FigRef}[1]{图~\ref{#1}}
+\newcommand{\TabRef}[1]{表~\ref{#1}}
+\newcommand{\EqRef}[1]{式~\eqref{#1}}
+\AtBeginDocument{%
+  \def\figureautorefname{图}%
+  \def\tableautorefname{表}%
+  \def\equationautorefname{式}%
+}
+\newcommand{\DraftImages}{\setkeys{Gin}{draft}}
+\sisetup{mode=text,group-separator={,},group-minimum-digits=4}
+
+\newcommand{\BookImageMaxHeight}{.72\textheight}
+\NewDocumentCommand{\BookImage}{O{\linewidth} O{} m}{%
+  \adjustbox{max totalsize={#1}{\BookImageMaxHeight}}{%
+    \includegraphics[keepaspectratio,#2]{#3}%
+  }%
+}
+
+\newcommand{\BookMediaNote}[1]{%
+  \par\addvspace{3bp}%
+  \begingroup
+    \normalfont\fontsize{\DubenNoteSize}{\DubenNoteLeading}\selectfont
+    \raggedright\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+    \noindent #1\par
+  \endgroup
+}
+\newcommand{\BookFigureNote}[1]{\BookMediaNote{注：#1}}
+\newcommand{\BookTableNote}[1]{\BookMediaNote{注：#1}}
+\newcommand{\BookSource}[1]{\BookMediaNote{资料来源：#1}}
+
+\NewDocumentEnvironment{BookFigure}{O{htbp} O{.92\linewidth}}{%
+  \begin{figure}[#1]%
+  \centering\begin{minipage}{#2}\centering
+}{%
+  \end{minipage}\end{figure}%
+}
+\NewDocumentEnvironment{BookInlineFigure}{O{.92\linewidth}}{%
+  \par\addvspace{12bp}\noindent
+  \hbox to\linewidth\bgroup\hfil
+  \begin{minipage}{#1}\centering
+  \captionsetup{type=figure}%
+}{%
+  \end{minipage}\hfil\egroup\par\addvspace{12bp}%
+}
+
+
+\ExplSyntaxOn
+\dim_new:N \l_book_side_image_dim
+\dim_new:N \l_book_side_gap_dim
+\dim_new:N \l_book_side_note_dim
+\dim_new:N \l_book_side_total_dim
+\dim_new:N \l_book_side_height_dim
+\int_new:N \l_book_side_align_int
+\bool_new:N \l_book_side_reverse_bool
+\box_new:N \l_book_side_image_box
+\box_new:N \l_book_side_note_box
+\keys_define:nn {book/sidefigure}
+  {
+    image-width .dim_set:N = \l_book_side_image_dim,
+    gap .dim_set:N = \l_book_side_gap_dim,
+    align .choice:,
+    align / bottom .code:n = \int_zero:N \l_book_side_align_int,
+    align / center .code:n = \int_set:Nn \l_book_side_align_int {1},
+    align / top .code:n = \int_set:Nn \l_book_side_align_int {2},
+    image-side .choice:,
+    image-side / left .code:n = \bool_set_false:N \l_book_side_reverse_bool,
+    image-side / right .code:n = \bool_set_true:N \l_book_side_reverse_bool,
+  }
+\cs_new_protected:Npn \book_side_place:N #1
+  {
+    \raisebox
+      {
+        \dim_eval:n
+          {
+            \box_dp:N #1 +
+            ( \l_book_side_height_dim - \box_ht:N #1 - \box_dp:N #1 )
+              * \l_book_side_align_int / 2
+          }
+      }
+      {\box_use:N #1}
+  }
+\NewDocumentCommand{\BookSideBySide}{O{} +m +m}
+  {
+    \par
+    \group_begin:
+      \dim_set:Nn \l_book_side_total_dim {\linewidth}
+      \dim_set:Nn \l_book_side_image_dim {.58\linewidth}
+      \dim_set:Nn \l_book_side_gap_dim {12bp}
+      \int_zero:N \l_book_side_align_int
+      \bool_set_false:N \l_book_side_reverse_bool
+      \keys_set:nn {book/sidefigure}{#1}
+      \dim_set:Nn \l_book_side_note_dim
+        {\l_book_side_total_dim-\l_book_side_image_dim-\l_book_side_gap_dim}
+      \bool_lazy_or:nnT
+        { \dim_compare_p:nNn {\l_book_side_note_dim} < {48bp} }
+        { \dim_compare_p:nNn {\l_book_side_image_dim} < {48bp} }
+        {
+          \PackageError{booksidefigure}{Image~or~caption~column~too~narrow}
+            {Choose~a~smaller~image-width~or~gap.}
+        }
+      \hbox_set:Nn \l_book_side_image_box
+        {
+          \begin{minipage}[b]{\dim_use:N \l_book_side_image_dim}
+            \centering
+            \noindent #2\par
+          \end{minipage}
+        }
+      \hbox_set:Nn \l_book_side_note_box
+        {
+          \begin{minipage}[b]{\dim_use:N \l_book_side_note_dim}
+            \normalfont\rmfamily\fontsize{\DubenSmallSize}{\DubenSmallLeading}\selectfont
+            \raggedright
+            \setlength{\parindent}{0pt}
+            \setlength{\parskip}{3bp}
+            \captionsetup{type=figure,position=top,skip=3bp,
+              singlelinecheck=false,justification=raggedright}
+            \noindent #3\par
+          \end{minipage}
+        }
+      \dim_set:Nn \l_book_side_height_dim
+        {
+          \dim_max:nn
+            {\box_ht:N \l_book_side_image_box+\box_dp:N \l_book_side_image_box}
+            {\box_ht:N \l_book_side_note_box+\box_dp:N \l_book_side_note_box}
+        }
+      \dim_compare:nNnT {\l_book_side_height_dim} > {\textheight-24bp}
+        {
+          \PackageWarning{booksidefigure}{Side~figure~is~too~tall;~
+            reduce~image~height~or~move~long~explanation~to~main~text}
+        }
+      \noindent
+      \hbox_to_wd:nn {\l_book_side_total_dim}
+        {
+          \bool_if:NTF \l_book_side_reverse_bool
+            {
+              \book_side_place:N \l_book_side_note_box
+              \hskip\l_book_side_gap_dim
+              \book_side_place:N \l_book_side_image_box
+            }
+            {
+              \book_side_place:N \l_book_side_image_box
+              \hskip\l_book_side_gap_dim
+              \book_side_place:N \l_book_side_note_box
+            }
+        }
+      \par
+    \group_end:
+  }
+\NewDocumentCommand{\BookSideImage}{O{} O{} m +m}
+  {
+    \BookSideBySide[#1]{\BookImage[\linewidth][#2]{#3}}{#4}
+  }
+\ExplSyntaxOff
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\newcommand{\BookTableStyle}{%
+  \normalfont\fontsize{\DubenBodySize}{\DubenBodyLeading}\selectfont
+  \setlength{\tabcolsep}{5.4bp}%
+  \setlength{\arrayrulewidth}{.5bp}%
+  \renewcommand{\arraystretch}{1}%
+  \setlength{\extrarowheight}{0pt}%
+  \setlength{\heavyrulewidth}{.65bp}%
+  \setlength{\lightrulewidth}{.40bp}%
+  \setlength{\cmidrulewidth}{.35bp}%
+  \setlength{\aboverulesep}{2bp}%
+  \setlength{\belowrulesep}{2bp}%
+  \setlength{\abovetopsep}{0pt}%
+  \setlength{\belowbottomsep}{0pt}%
+}
+\newcommand{\BookCompactTableStyle}{%
+  \BookTableStyle\fontsize{\DubenSmallSize}{\DubenSmallLeading}\selectfont
+}
+\NewDocumentEnvironment{BookTable}{O{htbp} O{\linewidth}}{%
+  \begin{table}[#1]%
+  \centering\begin{minipage}{#2}\centering
+  \BookTableStyle
+}{%
+  \end{minipage}\end{table}%
+}
+\NewDocumentEnvironment{BookInlineTable}{O{\linewidth}}{%
+  \par\addvspace{12bp}\noindent
+  \hbox to\linewidth\bgroup\hfil
+  \begin{minipage}{#1}\centering
+  \captionsetup{type=table}%
+  \BookTableStyle
+}{%
+  \end{minipage}\hfil\egroup\par\addvspace{12bp}%
+}
+
+\NewDocumentEnvironment{BookLongTable}{O{} m}{%
+  \par
+  \BookTableStyle #1%
+  \setlength{\LTpre}{12bp}%
+  \setlength{\LTpost}{12bp}%
+  \setlength{\LTleft}{0pt plus 1fill}%
+  \setlength{\LTright}{0pt plus 1fill}%
+  \setlength{\LTcapwidth}{\linewidth}%
+  \begin{longtable}{#2}%
+}{%
+  \end{longtable}%
+}
+\newcommand{\BookContinuedCaption}[1]{%
+  \caption*{续表~\thetable\hspace{.6em}#1}\\%
+}
+\newcommand{\BookLongTableNext}[1]{%
+  \multicolumn{#1}{r@{}}{\normalfont\fontsize{\DubenNoteSize}{\DubenNoteLeading}\selectfont 下页续}\\%
+}
+
+
+\newcommand{\TabNoteMark}[1]{\textsuperscript{#1}}
+
+\endinput

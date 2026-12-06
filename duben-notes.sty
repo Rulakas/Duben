@@ -1,0 +1,55 @@
+% SPDX-License-Identifier: MIT
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{duben-notes}[2026/12/06 v0.2.0 Circled footnotes]
+\renewcommand{\thempfootnote}{\arabic{mpfootnote}}
+\makeatletter
+\newcommand{\BookCircleFallback}[1]{%
+  \hbox{\ooalign{%
+    \hfil\char"25CB\hfil\crcr
+    \hfil\raisebox{.12em}{%
+      \adjustbox{max totalsize={.64em}{.55em}}{\normalfont\rmfamily #1}%
+    }\hfil\crcr
+  }}%
+}
+\DeclareRobustCommand{\BookCircle}[1]{%
+  \begingroup\BookCircleFont\BookCircleCJK
+  \count@=0\relax
+  \ifnum#1>0\relax
+    \ifnum#1<21\relax
+      \count@=\numexpr"245F+#1\relax
+    \else\ifnum#1<36\relax
+      \count@=\numexpr"323C+#1\relax
+    \else\ifnum#1<51\relax
+      \count@=\numexpr"328D+#1\relax
+    \fi\fi\fi
+  \fi
+  \ifnum\count@>0\relax
+    \iffontchar\font\count@
+      \char\count@
+    \else
+      \BookCircleFallback{#1}%
+    \fi
+  \else
+    \BookCircleFallback{#1}%
+  \fi
+  \endgroup
+}
+\renewcommand{\@makefnmark}{%
+  \hbox{\raisebox{.45em}{%
+    \fontsize{\dimexpr\f@size pt*58/100\relax}{0pt}\selectfont
+    \BookCircle{\@thefnmark}%
+  }}%
+}
+\renewcommand{\@makefntext}[1]{%
+  \normalfont\rmfamily\footnotesize
+  \parindent=0pt
+  \noindent\BookCircle{\@thefnmark}\hspace{.25em}#1%
+}
+\makeatother
+\setlength{\skip\footins}{10bp}
+\setlength{\footnotesep}{11.8bp}
+\renewcommand{\footnoterule}{%
+  \kern-3bp\hrule width \DubenNoteRuleWidth\space height \DubenNoteRuleThickness\relax\kern5.5bp
+}
+
+\endinput

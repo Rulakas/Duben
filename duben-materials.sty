@@ -1,0 +1,90 @@
+% SPDX-License-Identifier: MIT
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{duben-materials}[2026/12/06 v0.2.0 Editorial and quotation environments]
+\DeclareRobustCommand{\KaiText}[1]{{\normalfont\BookKai #1}}
+
+\NewDocumentEnvironment{KaiBlock}{}{%
+  \par\addvspace{8bp}%
+  \normalfont\BookKai\fontsize{\DubenBodySize}{\DubenBodyLeading}\selectfont
+}{\par\addvspace{8bp}}
+
+\NewDocumentEnvironment{KaiQuote}{}{%
+  \begin{list}{}{%
+    \setlength{\leftmargin}{\DubenQuoteInset}%
+    \setlength{\rightmargin}{\DubenQuoteInset}%
+    \setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}%
+    \setlength{\listparindent}{\DubenIndent}%
+    \setlength{\itemindent}{\DubenIndent}%
+    \setlength{\topsep}{8bp}%
+    \setlength{\partopsep}{0pt}\setlength{\parsep}{0pt}%
+    \setlength{\itemsep}{0pt}%
+  }\item[]\normalfont\BookKai\fontsize{\DubenBodySize}{\DubenBodyLeading}\selectfont
+}{\end{list}}
+
+\newcommand{\FieldMeta}[1]{%
+  \par\Needspace{36bp}%
+  \begingroup\normalfont\small\raggedright
+    \noindent#1\par
+  \endgroup
+  \nobreak\vskip4bp
+}
+\newcommand{\QuoteSource}[1]{%
+  \par\nobreak\vskip4bp
+  \begingroup\normalfont\small\raggedleft\noindent#1\par\endgroup
+}
+\NewDocumentEnvironment{FieldNote}{o}{%
+  \begin{KaiQuote}%
+    \IfValueT{#1}{\FieldMeta{#1}}%
+}{\end{KaiQuote}}
+\NewDocumentCommand{\InterviewTurn}{m +m}{%
+  \par\noindent{\normalfont\BookHeading #1：}#2\par
+}
+\NewDocumentEnvironment{Epigraph}{}{%
+  \begin{list}{}{%
+    \setlength{\leftmargin}{.30\linewidth}%
+    \setlength{\rightmargin}{0pt}%
+    \setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}%
+    \setlength{\listparindent}{0pt}\setlength{\itemindent}{0pt}%
+    \setlength{\topsep}{8bp}\setlength{\partopsep}{0pt}%
+    \setlength{\parsep}{0pt}\setlength{\itemsep}{0pt}%
+  }\item[]\normalfont\BookKai\small\raggedright
+}{\end{list}}
+\NewDocumentEnvironment{KaiVerse}{}{%
+  \par\normalfont\BookKai\fontsize{\DubenBodySize}{\DubenBodyLeading}\selectfont
+  \begin{verse}
+}{\end{verse}}
+
+\NewDocumentEnvironment{EditorialNote}{O{编者按}}{%
+  \par\addvspace{8bp}%
+  \normalfont\small
+  \noindent{\BookHeading #1：}\ignorespaces
+}{\par\addvspace{8bp}}
+\NewDocumentEnvironment{BookAbstract}{}{%
+  \begin{EditorialNote}[摘要]%
+}{\end{EditorialNote}}
+\newcommand{\Keywords}[1]{%
+  \par\begingroup\normalfont\small
+    \noindent{\BookHeading 关键词：}#1\par
+  \endgroup\addvspace{8bp}
+}
+\newcommand{\EditorialInsert}[1]{〔#1〕}
+\newcommand{\EditorialOmission}{〔……〕}
+
+\NewDocumentEnvironment{BookReferences}{O{参考文献}}{%
+  \section*{#1}%
+  \normalfont\small
+  \begin{list}{}{%
+    \setlength{\leftmargin}{24bp}\setlength{\rightmargin}{0pt}%
+    \setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}%
+    \setlength{\itemindent}{-24bp}\setlength{\listparindent}{0pt}%
+    \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}%
+    \setlength{\itemsep}{3bp}\setlength{\parsep}{0pt}%
+  }%
+}{\end{list}}
+
+\setlist{topsep=6bp,partopsep=0pt,itemsep=0pt,parsep=0pt}
+\setlist[enumerate,1]{label=\arabic*.,leftmargin=*}
+\setlist[itemize,1]{label=\textbullet,leftmargin=*}
+
+
+\endinput

@@ -1,0 +1,78 @@
+% SPDX-License-Identifier: MIT
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{duben-fonts}[2026/12/06 v0.2.0 Explicit font profiles]
+\newcommand{\DubenRequireFont}[1]{%
+  \IfFontExistsTF{#1}{}{\PackageError{duben-fonts}{Required font `#1' not found}{Install the documented font or select fontset=texlive.}}}
+\newcommand{\DubenCheckFile}[1]{\DubenRequireFont{#1}}
+\ExplSyntaxOn
+\str_case_e:nnF {\DubenFontset}
+  {
+    {libre}{\cs_gset:Npn \DubenFontSetup {\DubenFontsLibre}}
+    {texlive}{\cs_gset:Npn \DubenFontSetup {\DubenFontsTeXLive}}
+    {classic}{\cs_gset:Npn \DubenFontSetup {\DubenFontsClassic}}
+  }
+  {\PackageError{duben-fonts}{Invalid~font~profile}{Use~libre,~texlive~or~classic.}}
+\ExplSyntaxOff
+\newcommand{\DubenFontsLibre}{%
+  \DubenRequireFont{Liberation Serif}%
+  \DubenRequireFont{NotoSerifCJKsc-Regular}%
+  \DubenRequireFont{NotoSerifCJKsc-Bold}%
+  \DubenRequireFont{NotoSansCJKsc-Regular}%
+  \DubenRequireFont{NotoSansCJKsc-Bold}%
+  \DubenCheckFile{FandolKai-Regular.otf}%
+  \setmainfont{Liberation Serif}%
+  \setsansfont[BoldFont=NotoSansCJKsc-Bold,ItalicFont=NotoSansCJKsc-Regular,BoldItalicFont=NotoSansCJKsc-Bold]{NotoSansCJKsc-Regular}%
+  \setCJKmainfont[Language=Chinese Simplified,BoldFont=NotoSerifCJKsc-Bold,ItalicFont=FandolKai-Regular.otf,BoldItalicFont=NotoSerifCJKsc-Bold]{NotoSerifCJKsc-Regular}%
+  \setCJKsansfont[Language=Chinese Simplified,BoldFont=NotoSansCJKsc-Bold,ItalicFont=NotoSansCJKsc-Regular,BoldItalicFont=NotoSansCJKsc-Bold]{NotoSansCJKsc-Regular}%
+  \setCJKmonofont{NotoSansCJKsc-Regular}%
+  \newCJKfontfamily\DubenHeadingCJK[Language=Chinese Simplified,BoldFont=NotoSansCJKsc-Bold]{NotoSansCJKsc-Bold}%
+  \newfontfamily\BookHeadingLatin[BoldFont=NotoSansCJKsc-Bold]{NotoSansCJKsc-Bold}%
+  \newCJKfontfamily\BookKai[BoldFont=FandolKai-Regular.otf,ItalicFont=FandolKai-Regular.otf,BoldItalicFont=FandolKai-Regular.otf]{FandolKai-Regular.otf}%
+  \newfontfamily\BookCircleFont{NotoSerifCJKsc-Regular}%
+  \newCJKfontfamily\BookCircleCJK[Language=Chinese Simplified]{NotoSerifCJKsc-Regular}%
+}
+\newcommand{\DubenFontsTeXLive}{%
+  \DubenCheckFile{FandolSong-Regular.otf}%
+  \DubenCheckFile{FandolSong-Bold.otf}%
+  \DubenCheckFile{FandolHei-Regular.otf}%
+  \DubenCheckFile{FandolHei-Bold.otf}%
+  \DubenCheckFile{FandolKai-Regular.otf}%
+  \setmainfont[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]{lmroman10-regular.otf}%
+  \setsansfont[BoldFont=lmsans10-bold.otf,ItalicFont=lmsans10-oblique.otf,BoldItalicFont=lmsans10-boldoblique.otf]{lmsans10-regular.otf}%
+  \setCJKmainfont[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf,BoldItalicFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}%
+  \setCJKsansfont[BoldFont=FandolHei-Bold.otf,ItalicFont=FandolHei-Regular.otf,BoldItalicFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}%
+  \setCJKmonofont{FandolFang-Regular.otf}%
+  \newCJKfontfamily\DubenHeadingCJK[BoldFont=FandolHei-Bold.otf]{FandolHei-Bold.otf}%
+  \newfontfamily\BookHeadingLatin[BoldFont=lmsans10-bold.otf]{lmsans10-bold.otf}%
+  \newCJKfontfamily\BookKai[BoldFont=FandolKai-Regular.otf,ItalicFont=FandolKai-Regular.otf,BoldItalicFont=FandolKai-Regular.otf]{FandolKai-Regular.otf}%
+  \newfontfamily\BookCircleFont{FandolSong-Regular.otf}%
+  \newCJKfontfamily\BookCircleCJK{FandolSong-Regular.otf}%
+}
+\newcommand{\DubenFontsClassic}{%
+  \DubenRequireFont{Times New Roman}%
+  \IfFontExistsTF{FZShuSong-Z01S}{\def\DubenSong{FZShuSong-Z01S}}{\def\DubenSong{方正书宋简体}}%
+  \IfFontExistsTF{Sarasa Gothic SC SemiBold}{\def\DubenHei{Sarasa Gothic SC SemiBold}}{\def\DubenHei{更纱黑体 SC SemiBold}}%
+  \IfFontExistsTF{KaiTi}{\def\DubenKai{KaiTi}}{\def\DubenKai{楷体}}%
+  \DubenRequireFont{\DubenSong}%
+  \DubenRequireFont{\DubenHei}%
+  \DubenRequireFont{\DubenKai}%
+  \DubenRequireFont{NotoSerifCJKsc-Regular}%
+  \setmainfont{Times New Roman}%
+  \setsansfont[BoldFont=\DubenHei,ItalicFont=\DubenHei,BoldItalicFont=\DubenHei]{\DubenHei}%
+  \setCJKmainfont[BoldFont=\DubenHei,ItalicFont=\DubenKai,BoldItalicFont=\DubenHei]{\DubenSong}%
+  \setCJKsansfont[BoldFont=\DubenHei,ItalicFont=\DubenHei,BoldItalicFont=\DubenHei]{\DubenHei}%
+  \setCJKmonofont{\DubenHei}%
+  \newCJKfontfamily\DubenHeadingCJK[BoldFont=\DubenHei]{\DubenHei}%
+  \newfontfamily\BookHeadingLatin[BoldFont=\DubenHei]{\DubenHei}%
+  \newCJKfontfamily\BookKai[BoldFont=\DubenKai,ItalicFont=\DubenKai,BoldItalicFont=\DubenKai]{\DubenKai}%
+  \newfontfamily\BookCircleFont{NotoSerifCJKsc-Regular}%
+  \newCJKfontfamily\BookCircleCJK[Language=Chinese Simplified]{NotoSerifCJKsc-Regular}%
+}
+\DubenFontSetup
+\DeclareRobustCommand{\BookHeading}{\BookHeadingLatin\DubenHeadingCJK}
+\newcommand{\BookKaiLatin}{\rmfamily}
+\PackageInfo{duben-fonts}{Font profile: \DubenFontset}
+\typeout{DUBEN-FONTSET: \DubenFontset}
+\xeCJKsetup{PunctStyle=quanjiao,CJKglue={\hskip 0pt plus .08em},
+  CJKecglue={\hskip .25em plus .08em minus .06em}}
+\endinput

@@ -1,0 +1,483 @@
+% SPDX-License-Identifier: MIT
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{duben-contents}[2026/12/06 v0.2.0 Articles and contents]
+\newcounter{articleunit}
+\counterwithin*{footnote}{articleunit}
+\counterwithin*{figure}{articleunit}
+\counterwithin*{table}{articleunit}
+\counterwithin*{equation}{articleunit}
+\counterwithin*{section}{articleunit}
+\renewcommand*{\theHfigure}{\arabic{articleunit}.\arabic{figure}}
+\renewcommand*{\theHtable}{\arabic{articleunit}.\arabic{table}}
+\renewcommand*{\theHequation}{\arabic{articleunit}.\arabic{equation}}
+\renewcommand*{\theHsection}{\arabic{articleunit}.\arabic{section}}
+\renewcommand*{\theHsubsection}{\theHsection.\arabic{subsection}}
+
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{0}
+\ctexset{
+  section={
+    format={\normalfont\centering\BookHeading
+            \fontsize{12bp}{24bp}\selectfont},
+    beforeskip=20bp,afterskip=20bp,afterindent=true
+  },
+  subsection={
+    format={\normalfont\BookKai\fontsize{12bp}{22bp}\selectfont},
+    beforeskip=6bp,afterskip=6bp,afterindent=true
+  },
+  subsubsection={
+    format={\normalfont\BookHeading
+            \fontsize{\DubenBodySize}{\DubenBodyLeading}\selectfont},
+    beforeskip=6bp,afterskip=6bp,afterindent=true
+  }
+}
+
+\NewDocumentCommand{\BookTitle}{O{12bp} m}{%
+  \par\begingroup
+    \centering\normalfont\BookHeading
+    \fontsize{\DubenTitleSize}{\DubenTitleLeading}\selectfont
+    \noindent\rule{0pt}{25.5bp}#2\par
+  \endgroup
+  \nobreak\vskip#1\kern1.7bp
+}
+\newcommand{\BookSubtitle}[1]{%
+  \begingroup
+    \centering\normalfont\rmfamily
+    \fontsize{\DubenSubtitleSize}{\DubenSubtitleLeading}\selectfont
+    \noindent#1\par
+  \endgroup
+  \nobreak\vskip12bp
+}
+\newcommand{\AuthorLine}[1]{%
+  \begingroup
+    \centering\normalfont\BookKaiLatin\BookKai
+    \fontsize{\DubenBodySize}{\DubenBodyLeading}\selectfont\noindent#1\par
+  \endgroup
+  \nobreak\vskip30bp
+}
+
+\newif\ifBookContentsAuthors
+\newif\ifBookContentsSubtitles
+\newif\ifBookContentsCompact
+\newif\ifBookContentsLeft
+\newif\ifBookTOCSidebar
+\newif\ifBookTOCInlineSubtitle
+\BookContentsAuthorstrue
+\BookContentsSubtitlestrue
+\BookContentsCompactfalse
+\BookContentsLefttrue
+\BookTOCSidebartrue
+\BookTOCInlineSubtitletrue
+\newcommand{\BookTOCTitleWidth}{.60\linewidth}
+\newcommand{\BookTOCPageGap}{.04\linewidth}
+\newcommand{\BookTOCPageWidth}{.09\linewidth}
+\newcommand{\BookTOCSideWidth}{.23\linewidth}
+\newcommand{\BookTOCSideGap}{.04\linewidth}
+\newcommand{\BookTOCLayoutF}{%
+  \BookTOCSidebartrue\BookContentsLefttrue\BookTOCInlineSubtitletrue
+  \renewcommand{\BookTOCTitleWidth}{.60\linewidth}%
+  \renewcommand{\BookTOCPageGap}{.04\linewidth}%
+  \renewcommand{\BookTOCPageWidth}{.09\linewidth}%
+  \renewcommand{\BookTOCEntryGap}{8bp}%
+}
+\newcommand{\BookTOCLayoutC}{%
+  \BookTOCSidebarfalse\BookContentsLefttrue\BookTOCInlineSubtitletrue
+  \renewcommand{\BookTOCTitleWidth}{.84\linewidth}%
+  \renewcommand{\BookTOCPageGap}{.08\linewidth}%
+  \renewcommand{\BookTOCPageWidth}{.08\linewidth}%
+  \renewcommand{\BookTOCEntryGap}{7bp}%
+}
+\newcommand{\BookTOCLayoutR}{%
+  \BookTOCSidebarfalse\BookContentsLeftfalse\BookTOCInlineSubtitlefalse
+  \renewcommand{\BookTOCTitleWidth}{.57\linewidth}%
+  \renewcommand{\BookTOCPageGap}{.18\linewidth}%
+  \renewcommand{\BookTOCPageWidth}{.07\linewidth}%
+  \renewcommand{\BookTOCEntryGap}{7bp}%
+}
+\newcommand{\BookTOCMainFont}{\normalfont\rmfamily\fontsize{11.5bp}{18bp}\selectfont}
+\newcommand{\BookTOCSubtitleFont}{\normalfont\rmfamily\fontsize{\DubenSmallSize}{\DubenSmallLeading}\selectfont}
+\newcommand{\BookTOCAuthorFont}{\normalfont\BookKai\fontsize{10bp}{15bp}\selectfont}
+\newcommand{\BookTOCDivisionFont}{\normalfont\rmfamily\fontsize{\DubenSubtitleSize}{\DubenSubtitleLeading}\selectfont}
+\newcommand{\BookTOCGroupFont}{\normalfont\rmfamily\fontsize{11.5bp}{18bp}\selectfont\bfseries}
+\newcommand{\BookTOCSectionFont}{\normalfont\rmfamily\fontsize{\DubenSmallSize}{\DubenSmallLeading}\selectfont}
+\newcommand{\BookTOCEntryGap}{8bp}
+\newcommand{\BookTOCAlignment}{\ifBookContentsLeft\raggedright\else\raggedleft\fi}
+
+\ExplSyntaxOn
+\int_new:N \l_book_toc_sections_int
+\keys_define:nn { book/contents }
+  {
+    layout .choice:,
+    layout / F .code:n = \BookTOCLayoutF,
+    layout / C .code:n = \BookTOCLayoutC,
+    layout / R .code:n = \BookTOCLayoutR,
+    layout / sidebar .code:n = \BookTOCLayoutF,
+    layout / left .code:n = \BookTOCLayoutC,
+    layout / right .code:n = \BookTOCLayoutR,
+    side-width .code:n = \renewcommand{\BookTOCSideWidth}{#1},
+    side-gap .code:n = \renewcommand{\BookTOCSideGap}{#1},
+    style .choice:,
+    style / expanded .code:n = \BookContentsCompactfalse,
+    style / compact .code:n = \BookContentsCompacttrue,
+    alignment .choice:,
+    alignment / right .code:n = \BookContentsLeftfalse,
+    alignment / left .code:n = \BookContentsLefttrue,
+    authors .choice:,
+    authors / true .code:n = \BookContentsAuthorstrue,
+    authors / false .code:n = \BookContentsAuthorsfalse,
+    authors .default:n = true,
+    subtitles .choice:,
+    subtitles / true .code:n = \BookContentsSubtitlestrue,
+    subtitles / false .code:n = \BookContentsSubtitlesfalse,
+    subtitles .default:n = true,
+    pages .choice:,
+    pages / true .code:n = \BookContentsPagestrue,
+    pages / false .code:n = \BookContentsPagesfalse,
+    pages .default:n = true,
+    sections .choice:,
+    sections / none .code:n = \int_zero:N \l_book_toc_sections_int,
+    sections / section .code:n = \int_set:Nn \l_book_toc_sections_int {1},
+    sections / subsection .code:n = \int_set:Nn \l_book_toc_sections_int {2},
+    title-width .code:n = \renewcommand{\BookTOCTitleWidth}{#1},
+    page-gap .code:n = \renewcommand{\BookTOCPageGap}{#1},
+    page-width .code:n = \renewcommand{\BookTOCPageWidth}{#1},
+    entry-gap .code:n = \renewcommand{\BookTOCEntryGap}{#1},
+  }
+\NewDocumentCommand{\BookContentsSetup}{m}{\keys_set:nn {book/contents}{#1}}
+\NewDocumentCommand{\BookTOCShowSection}{m m m}
+  {\int_compare:nNnF {\l_book_toc_sections_int} < {#1}
+     {\BookTOCSectionRow{#2}{#3}}}
+\seq_new:N \l_book_toc_division_seq
+\tl_new:N \l_book_toc_division_label_tl
+\NewDocumentCommand{\BookTOCSideDivisionText}{m}
+  {
+    \seq_set_split:Nnn \l_book_toc_division_seq {　} {#1}
+    \int_compare:nNnTF {\seq_count:N \l_book_toc_division_seq} > {1}
+      {
+        \seq_pop_left:NN \l_book_toc_division_seq \l_book_toc_division_label_tl
+        {\BookTOCSubtitleFont \tl_use:N \l_book_toc_division_label_tl \par}
+        \vskip3bp
+        {\BookTOCDivisionFont \seq_use:Nn \l_book_toc_division_seq {　}\par}
+      }
+      {{\BookTOCDivisionFont #1\par}}
+  }
+\ExplSyntaxOff
+
+\DeclareRobustCommand{\BookTOCEntry}[4]{%
+  \BookTOCMainFont
+  {\ifnum#4=1\relax\bfseries\fi #1}%
+  \ifBookContentsCompact
+    \ifBookContentsSubtitles
+      \IfBlankF{#2}{\enspace{\BookTOCSubtitleFont #2}}%
+    \fi
+    \ifBookContentsAuthors
+      \IfBlankF{#3}{\enspace{\BookTOCAuthorFont （#3）}}%
+    \fi
+    \par
+  \else
+    \ifBookTOCInlineSubtitle
+      \ifBookContentsSubtitles
+        \IfBlankF{#2}{\enspace{\BookTOCSubtitleFont #2}}%
+      \fi
+      \par
+    \else
+      \par
+      \ifBookContentsSubtitles
+        \IfBlankF{#2}{{\BookTOCSubtitleFont #2\par}}%
+      \fi
+    \fi
+    \ifBookContentsAuthors
+      \IfBlankF{#3}{{\BookTOCAuthorFont #3\par}}%
+    \fi
+  \fi
+}
+\DeclareRobustCommand{\BookTOCDivision}[2]{%
+  \ifBookTOCSidebar
+    \BookTOCSideDivisionText{#1}%
+  \else
+    {\BookTOCDivisionFont #1\par}%
+  \fi
+  \IfBlankF{#2}{{\BookTOCSubtitleFont #2\par}}%
+}
+\DeclareRobustCommand{\BookTOCGroup}[1]{{\BookTOCGroupFont #1\par}}
+
+\makeatletter
+\newsavebox{\BookTOCPendingDivision}
+\newsavebox{\BookTOCPendingGroup}
+\newif\ifBookTOCDivisionPending
+\newif\ifBookTOCGroupPending
+\newlength{\BookTOCRightWidth}
+\newcommand{\BookTOCSetRightWidth}{%
+  \setlength{\BookTOCRightWidth}{%
+    \dimexpr\linewidth-\BookTOCSideWidth-\BookTOCSideGap\relax}%
+}
+\newlength{\BookTOCActualTitleWidth}
+\newlength{\BookTOCActualPageGap}
+\newlength{\BookTOCActualPageWidth}
+\newcommand{\BookTOCResolveWidths}{%
+  \setlength{\BookTOCActualTitleWidth}{\BookTOCTitleWidth}%
+  \setlength{\BookTOCActualPageGap}{\BookTOCPageGap}%
+  \setlength{\BookTOCActualPageWidth}{\BookTOCPageWidth}%
+}
+\newcommand{\BookTOCEntryLine}[2]{%
+  \noindent\hbox to\linewidth{%
+    \parbox[t]{\BookTOCActualTitleWidth}{%
+      \BookTOCAlignment\setlength{\parindent}{0pt}%
+      \BookTOCMainFont #1\par}%
+    \ifBookContentsPages
+      \hskip\BookTOCActualPageGap
+      \makebox[\BookTOCActualPageWidth][r]{\BookTOCMainFont #2}%
+    \fi
+    \hfil
+  }\par
+}
+\newcommand{\BookTOCRow}[3]{%
+  \par
+  \ifBookTOCSidebar
+    \BookTOCSetRightWidth
+    \BookTOCResolveWidths
+    \ifBookTOCDivisionPending
+      \addvspace{24bp}%
+    \else
+      \ifBookTOCGroupPending\addvspace{16bp}\else\addvspace{#3}\fi
+    \fi
+    \noindent\hbox to\linewidth{%
+      \ifBookTOCDivisionPending
+        \usebox{\BookTOCPendingDivision}%
+      \else
+        \makebox[\BookTOCSideWidth]{}%
+      \fi
+      \hskip\BookTOCSideGap
+      \parbox[t]{\BookTOCRightWidth}{%
+        \setlength{\parindent}{0pt}%
+        \ifBookTOCGroupPending
+          \noindent\usebox{\BookTOCPendingGroup}\par
+          \nobreak\vskip6bp
+        \fi
+        \BookTOCEntryLine{#1}{#2}%
+      }%
+      \hfil
+    }\par
+    \BookTOCDivisionPendingfalse
+    \BookTOCGroupPendingfalse
+  \else
+    \addvspace{#3}\BookTOCResolveWidths\BookTOCEntryLine{#1}{#2}%
+  \fi
+}
+\newcommand{\BookTOCHeadingRow}[3]{%
+  \par\Needspace{100bp}\addvspace{#2}%
+  \noindent\hbox to\linewidth{%
+    \parbox[t]{\BookTOCTitleWidth}{%
+      \BookTOCAlignment\setlength{\parindent}{0pt}#1\par}%
+    \hfil}\par\nobreak\vskip#3\relax
+}
+\providecommand*\toclevel@volumeentry{-2}
+\providecommand*\toclevel@groupentry{-1}
+\providecommand*\toclevel@articleentry{0}
+\newcommand*\l@volumeentry[2]{%
+  \ifBookTOCSidebar
+    \sbox{\BookTOCPendingDivision}{%
+      \parbox[t]{\BookTOCSideWidth}{%
+        \raggedright\setlength{\parindent}{0pt}#1\par}}%
+    \BookTOCDivisionPendingtrue
+    \BookTOCGroupPendingfalse
+  \else
+    \BookTOCHeadingRow{#1}{24bp}{12bp}%
+  \fi
+}
+\newcommand*\l@groupentry[2]{%
+  \ifBookTOCSidebar
+    \sbox{\BookTOCPendingGroup}{%
+      \parbox[t]{\BookTOCTitleWidth}{%
+        \raggedright\setlength{\parindent}{0pt}#1\par}}%
+    \BookTOCGroupPendingtrue
+  \else
+    \BookTOCHeadingRow{#1}{16bp}{6bp}%
+  \fi
+}
+\newcommand*\l@articleentry[2]{\BookTOCRow{#1}{#2}{\BookTOCEntryGap}}
+\newcommand{\BookTOCSectionRow}[2]{%
+  \BookTOCRow{{\BookTOCSectionFont #1\par}}{#2}{1bp}}
+\NewDocumentCommand{\BookContents}{o}{%
+  \clearpage
+  \IfValueT{#1}{\BookTitle{#1}}%
+  \begingroup
+    \hypersetup{linktoc=all}%
+    \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+    \renewcommand*\l@section[2]{\BookTOCShowSection{1}{##1}{##2}}%
+    \renewcommand*\l@subsection[2]{\BookTOCShowSection{2}{##1}{##2}}%
+    \renewcommand*\l@subsubsection[2]{}%
+    \renewcommand*\numberline[1]{##1\enspace}%
+    \BookTOCDivisionPendingfalse\BookTOCGroupPendingfalse
+    \BookTOCResolveWidths
+    \ifBookTOCSidebar
+      \BookTOCSetRightWidth
+    \else
+      \setlength{\BookTOCRightWidth}{\linewidth}%
+    \fi
+    \ifdim\dimexpr\BookTOCActualTitleWidth+\BookTOCActualPageGap+\BookTOCActualPageWidth\relax>\dimexpr\BookTOCRightWidth+0.1bp\relax
+      \PackageError{bookcontents}{Contents columns exceed available width}%
+        {Reduce title-width, page-gap, page-width or side-width.}%
+    \fi
+    \@starttoc{toc}%
+  \endgroup
+  \clearpage
+}
+\makeatother
+
+\ExplSyntaxOn
+\tl_new:N \l_book_subtitle_tl
+\tl_new:N \l_book_toc_title_tl
+\tl_new:N \l_book_toc_author_tl
+\tl_new:N \l_book_toc_subtitle_tl
+\bool_new:N \l_book_toc_subtitle_override_bool
+\bool_new:N \l_book_featured_bool
+\bool_new:N \l_book_article_toc_bool
+\tl_new:N \g_book_pending_division_tl
+\tl_new:N \g_book_pending_division_subtitle_tl
+\tl_new:N \g_book_pending_group_tl
+\bool_new:N \g_book_active_division_bool
+\bool_new:N \g_book_active_group_bool
+\keys_define:nn { book/article }
+  {
+    subtitle .tl_set:N = \l_book_subtitle_tl,
+    toc-title .tl_set:N = \l_book_toc_title_tl,
+    toc-author .tl_set:N = \l_book_toc_author_tl,
+    toc-subtitle .code:n =
+      { \tl_set:Nn \l_book_toc_subtitle_tl {#1}
+        \bool_set_true:N \l_book_toc_subtitle_override_bool },
+    featured .bool_set:N = \l_book_featured_bool,
+    featured .default:n = true,
+    toc .bool_set:N = \l_book_article_toc_bool,
+    toc .default:n = true,
+  }
+\cs_new_protected:Npn \book_write_division:nn #1#2
+  {
+    \bool_gset_true:N \g_book_active_division_bool
+    \bool_gset_false:N \g_book_active_group_bool
+    \phantomsection
+    \addcontentsline{toc}{volumeentry}{\BookTOCDivision{#1}{#2}}
+  }
+\cs_new_protected:Npn \book_flush_groups:
+  {
+    \tl_if_empty:NF \g_book_pending_division_tl
+      {
+        \book_write_division:nn
+          {\tl_use:N \g_book_pending_division_tl}
+          {\tl_use:N \g_book_pending_division_subtitle_tl}
+        \tl_gclear:N \g_book_pending_division_tl
+        \tl_gclear:N \g_book_pending_division_subtitle_tl
+      }
+    \tl_if_empty:NF \g_book_pending_group_tl
+      {
+        \phantomsection
+        \group_begin:
+          \cs_set:cpx {toclevel@groupentry}
+            {\bool_if:NTF \g_book_active_division_bool {-1}{-2}}
+          \addcontentsline{toc}{groupentry}
+            {\BookTOCGroup{\tl_use:N \g_book_pending_group_tl}}
+        \group_end:
+        \bool_gset_true:N \g_book_active_group_bool
+        \tl_gclear:N \g_book_pending_group_tl
+      }
+  }
+\cs_new_protected:Npn \book_article:nnn #1#2#3
+  {
+    \DubenArticleBreak
+    \book_flush_groups:
+    \refstepcounter{articleunit}
+    \tl_clear:N \l_book_subtitle_tl
+    \tl_set:Nn \l_book_toc_title_tl {#2}
+    \tl_set:Nn \l_book_toc_author_tl {#3}
+    \tl_clear:N \l_book_toc_subtitle_tl
+    \bool_set_false:N \l_book_toc_subtitle_override_bool
+    \bool_set_false:N \l_book_featured_bool
+    \bool_set_true:N \l_book_article_toc_bool
+    \IfValueT{#1}
+      {
+        \tl_if_in:nnTF {#1}{=}
+          { \keys_set:nn {book/article}{#1} }
+          {
+            \tl_set:Nn \l_book_toc_title_tl {#1}
+            \tl_clear:N \l_book_toc_author_tl
+          }
+      }
+    \bool_if:NF \l_book_toc_subtitle_override_bool
+      {\tl_set_eq:NN \l_book_toc_subtitle_tl \l_book_subtitle_tl}
+    \bool_if:NT \l_book_article_toc_bool
+      {
+        \group_begin:
+          \cs_set_eq:NN \footnote \use_none:n
+          \cs_set:Npn \\ {~}
+          \cs_set:cpx {toclevel@articleentry}
+            {
+              \bool_if:NTF \g_book_active_division_bool
+                {\bool_if:NTF \g_book_active_group_bool {0}{-1}}
+                {\bool_if:NTF \g_book_active_group_bool {-1}{-2}}
+            }
+          \addcontentsline{toc}{articleentry}
+            {\BookTOCEntry
+              {\tl_use:N \l_book_toc_title_tl}
+              {\tl_use:N \l_book_toc_subtitle_tl}
+              {\tl_use:N \l_book_toc_author_tl}
+              {\bool_if:NTF \l_book_featured_bool {1}{0}}}
+        \group_end:
+      }
+    \tl_if_empty:NTF \l_book_subtitle_tl
+      {\BookTitle{#2}}
+      {\BookTitle[4bp]{#2}\BookSubtitle{\tl_use:N \l_book_subtitle_tl}}
+    \tl_if_blank:nF {#3} {\AuthorLine{#3}}
+  }
+\NewDocumentCommand{\Article}{o m m}{\book_article:nnn{#1}{#2}{#3}}
+\NewDocumentCommand{\ArticleTitle}{o m}{\book_article:nnn{#1}{#2}{}}
+
+\NewDocumentCommand{\BookDivision}{s O{} m}
+  {
+    \tl_gclear:N \g_book_pending_group_tl
+    \IfBooleanTF{#1}
+      {
+        \tl_gset:Nn \g_book_pending_division_tl {#3}
+        \tl_gset:Nn \g_book_pending_division_subtitle_tl {#2}
+      }
+      {
+        \DubenArticleBreak
+        \tl_gclear:N \g_book_pending_division_tl
+        \tl_gclear:N \g_book_pending_division_subtitle_tl
+        \book_write_division:nn {#3}{#2}
+        \tl_if_blank:nTF {#2}{\BookTitle{#3}}
+          {\BookTitle[4bp]{#3}\BookSubtitle{#2}}
+        \clearpage
+      }
+  }
+\NewDocumentCommand{\BookGroup}{m}
+  {\tl_gset:Nn \g_book_pending_group_tl {#1}}
+\NewDocumentCommand{\BookEndGroup}{}
+  {
+    \tl_gclear:N \g_book_pending_group_tl
+    \bool_gset_false:N \g_book_active_group_bool
+  }
+\NewDocumentCommand{\BookEndDivision}{}
+  {
+    \BookEndGroup
+    \tl_gclear:N \g_book_pending_division_tl
+    \tl_gclear:N \g_book_pending_division_subtitle_tl
+    \bool_gset_false:N \g_book_active_division_bool
+  }
+\ExplSyntaxOff
+\pdfstringdefDisableCommands{%
+  \def\BookTOCEntry#1#2#3#4{#1}%
+  \def\BookTOCDivision#1#2{#1}%
+  \def\BookTOCGroup#1{#1}%
+  \def\footnote#1{}%
+  \def\KaiText#1{#1}%
+  \def\\{ }%
+}
+\newcommand{\Tailnote}[1]{%
+  \par\Needspace{52bp}\vskip31.2bp
+  \begingroup
+    \raggedleft\normalfont\BookKai
+    \fontsize{\DubenBodySize}{\DubenBodyLeading}\selectfont\noindent#1\par
+  \endgroup
+}
+
+\endinput

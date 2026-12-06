@@ -237,13 +237,18 @@
     \BookTOCSetRightWidth
     \BookTOCResolveWidths
     \ifBookTOCDivisionPending
+      \Needspace{\dimexpr
+        24bp+\ht\BookTOCPendingDivision
+        +\dp\BookTOCPendingDivision
+        +\baselineskip\relax}%
       \addvspace{24bp}%
     \else
       \ifBookTOCGroupPending\addvspace{16bp}\else\addvspace{#3}\fi
     \fi
     \noindent\hbox to\linewidth{%
       \ifBookTOCDivisionPending
-        \usebox{\BookTOCPendingDivision}%
+        \raisebox{0pt}[\height][0pt]{%
+          \usebox{\BookTOCPendingDivision}}%
       \else
         \makebox[\BookTOCSideWidth]{}%
       \fi
